@@ -4,13 +4,10 @@
   "private": true,
   "dependencies": {
     "@auth0/auth0-react": "^1.10.1",
-    "@stripe/react-stripe-js": "^1.1.2",
-    "@stripe/stripe-js": "^1.11.0",
-    "@testing-library/jest-dom": "^5.11.6",
-    "@testing-library/react": "^11.1.2",
-    "@testing-library/user-event": "^12.2.2",
-    "axios": "^0.21.1",
-    "bcrypt": "^5.0.1",
+    "@stripe/react-stripe-js": "^1.16.5",
+    "@stripe/stripe-js": "^1.54.2",
+    "axios": "^1.22.0",
+    "bcrypt": "^6.0.0",
     "bootstrap": "^5.2.0-beta1",
     "concurrently": "^7.2.2",
     "cookie-parser": "^1.4.6",
@@ -18,15 +15,14 @@
     "express": "^4.18.1",
     "express-list-endpoints": "^6.0.0",
     "express-validator": "^6.14.1",
-    "jsonwebtoken": "^8.5.1",
+    "jsonwebtoken": "^9.0.3",
     "mdb-react-ui-kit": "^3.0.0",
-    "mongoose": "^6.3.8",
+    "mongoose": "^9.13.6",
     "react": "^17.0.2",
     "react-bootstrap": "^2.4.0",
-    "react-dom": "^17.0.1",
+    "react-dom": "^17.0.2",
     "react-icons": "^3.11.0",
     "react-router-dom": "^5.3.3",
-    "react-scripts": "4.0.0",
     "react-select": "^5.3.2",
     "select": "^1.1.2",
     "stripe": "^8.130.0",
@@ -34,7 +30,8 @@
     "web-vitals": "^0.2.4"
   },
   "scripts": {
-    "start": "concurrently --kill-others-on-fail \"node backend/server.js\" \"react-scripts start\""
+    "start": "concurrently --kill-others-on-fail \"node backend/server.js\" \"react-scripts start\"",
+    "build": "react-scripts build"
   },
   "eslintConfig": {
     "extends": [
@@ -53,5 +50,16 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "react-scripts": "5.0.1",
+    "@testing-library/jest-dom": "^5.11.6",
+    "@testing-library/react": "^11.1.2",
+    "@testing-library/user-event": "^12.2.2"
+  },
+  "overrides": {
+    "websocket-driver": "^0.8.3",
+    "nth-check": "^2.1.1",
+    "serialize-javascript": "^7.1.3"
   }
 }

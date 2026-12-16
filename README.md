@@ -23,6 +23,8 @@ npm install --force<br>
 <br>REFRESH_TOKEN_SECRET=<'64 bit key string'>
 <br>REACT_APP_API_ENDPOINT=<'back end server domain>
 <br>DATABASE_API_KEY=<'database api key'>
+
+<br>STRIPE_SECRET_KEY=<'stripe secret key'> (never add the REACT_APP_ prefix, it can make the key public)
 <br>
 <br>An example .env file to run the application on the local machine, use the following:
 <br>
