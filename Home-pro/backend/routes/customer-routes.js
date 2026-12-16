@@ -12,6 +12,7 @@ const crypto = require('crypto');
 
 require('dotenv').config();
 
+const asyncHandler = require('../models/async-handler');
 const jobController = require('../controllers/job-controllers');
 const customerController = require('../controllers/customer-controllers');
 const technicianController = require('../controllers/technician-controllers');
@@ -36,25 +37,14 @@ router.use(async (req, res, next) => {
             try{
                 if(req.body.refreshToken != null && req.body.accessToken != null){
                     let rToken;
-                    jwt.verify(req.body.refreshToken, process.env.REFRESH_TOKEN_SECRET, function(err, decoded) {
-                        if(err){
-                            console.log(err)
-                            res.json({"message":"Invalid Tokens"})
-                            return;
-                        }else{
-                            rToken=decoded
-                        }
-                    });
                     let aToken;
-                    jwt.verify(req.body.accessToken, process.env.ACCESS_TOKEN_SECRET, function(err, decodedagain) {
-                        if(err){
-                            console.log(err)
-                            res.json({"message":"Invalid Tokens"})
-                            return;
-                        }else{
-                            aToken = decodedagain
-                        }
-                    });
+                    try{
+                        rToken = jwt.verify(req.body.refreshToken, process.env.REFRESH_TOKEN_SECRET);
+                        aToken = jwt.verify(req.body.accessToken, process.env.ACCESS_TOKEN_SECRET);
+                    }catch(err){
+                        res.json({"message":"Invalid Tokens"})
+                        return;
+                    }
 
                     let existingRefreshToken;
                     let existingAccount;
@@ -73,7 +63,7 @@ router.use(async (req, res, next) => {
                     if(rToken.token === existingRefreshToken.token && aToken.email === existingAccount.email && aToken.auid === existingAccount.authorization && existingAccount.authorization === "Customer"){
                         try{
 
-                            await existingRefreshToken.remove();
+                            await existingRefreshToken.deleteOne();
 
                             const newRToken = await new Token({
                                 userId: existingAccount._id,
@@ -81,8 +71,6 @@ router.use(async (req, res, next) => {
                             }).save()
 
                             const encryptedNewRToken = jwt.sign(newRToken.toObject(), process.env.REFRESH_TOKEN_SECRET);
-
-                            console.log(encryptedNewRToken);
 
                             res.cookie("HP_refreshToken", encryptedNewRToken);
 
@@ -117,9 +105,9 @@ router.use(async (req, res, next) => {
 
 //customer routes
 
-router.post('/getLoggedInInfo',customerController.getLoggedInInfo);
-router.post('/getreceipts',jobController.customerGetReceipts);
-router.post('/getJobs',jobController.customerGetJobs);
-router.patch('/editprofile',accountController.updateCustomerAccount);
+router.post('/getLoggedInInfo',asyncHandler(customerController.getLoggedInInfo));
+router.post('/getreceipts',asyncHandler(jobController.customerGetReceipts));
+router.post('/getJobs',asyncHandler(jobController.customerGetJobs));
+router.patch('/editprofile',asyncHandler(accountController.updateCustomerAccount));
 
 module.exports = router;

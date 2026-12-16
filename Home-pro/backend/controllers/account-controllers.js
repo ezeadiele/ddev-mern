@@ -15,7 +15,8 @@ const Technician = require('../models/technician');
 * Used to retreive all account objects from database 
 */
 const getAccounts = async (req, res, next) => {
-  const accounts = await Account.find().exec();
+  //never send password hashes or reset codes to the browser
+  const accounts = await Account.find().select('-password -resetpassword').exec();
   res.json(accounts);
 }
 
@@ -28,7 +29,6 @@ const getAccounts = async (req, res, next) => {
 */
 const login = async (req, res, next) => {
   const { email, password } = req.body;
-  console.log(email + " " + password);
   let existingUser;
 
   try {
@@ -71,7 +71,6 @@ const login = async (req, res, next) => {
       'Logging in failed, please try again later.',500);
     return next(error);
   }
-  console.log(existingToken)
   let refreshToken;
 
   if(!existingToken){
@@ -81,7 +80,7 @@ const login = async (req, res, next) => {
     }).save();
   }
   else{
-    existingToken.remove();
+    await existingToken.deleteOne();
     refreshToken = await new Token({
       userId: existingUser._id,
       token: crypto.randomBytes(32).toString("hex"),

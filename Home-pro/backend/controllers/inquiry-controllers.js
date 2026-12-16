@@ -47,7 +47,7 @@ const createInquiry = async (req,res,next) => {
 const removeInquiry = async (req,res,next) => {
   try{
     const inquiry = await Inquiry.findOne({});
-    inquiry.remove();
+    await inquiry.deleteOne();
     res.json({message: 'success'});
   }catch(err){
     res.json({message: 'Unable to perform'});

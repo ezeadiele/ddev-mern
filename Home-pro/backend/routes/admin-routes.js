@@ -12,6 +12,7 @@ const crypto = require('crypto');
 
 require('dotenv').config();
 
+const asyncHandler = require('../models/async-handler');
 const jobController = require('../controllers/job-controllers');
 const customerController = require('../controllers/customer-controllers');
 const technicianController = require('../controllers/technician-controllers');
@@ -35,25 +36,14 @@ router.use(async (req, res, next) => {
             try{
                 if(req.body.refreshToken != null && req.body.accessToken != null){
                     let rToken;
-                    jwt.verify(req.body.refreshToken, process.env.REFRESH_TOKEN_SECRET, function(err, decoded) {
-                        if(err){
-                            console.log(err)
-                            res.json({"message":"Invalid Tokens"})
-                            return;
-                        }else{
-                            rToken=decoded
-                        }
-                    });
                     let aToken;
-                    jwt.verify(req.body.accessToken, process.env.ACCESS_TOKEN_SECRET, function(err, decodedagain) {
-                        if(err){
-                            console.log(err)
-                            res.json({"message":"Invalid Tokens"})
-                            return;
-                        }else{
-                            aToken = decodedagain
-                        }
-                    });
+                    try{
+                        rToken = jwt.verify(req.body.refreshToken, process.env.REFRESH_TOKEN_SECRET);
+                        aToken = jwt.verify(req.body.accessToken, process.env.ACCESS_TOKEN_SECRET);
+                    }catch(err){
+                        res.json({"message":"Invalid Tokens"})
+                        return;
+                    }
 
                     let existingRefreshToken;
                     let existingAccount;
@@ -72,7 +62,7 @@ router.use(async (req, res, next) => {
                     if(rToken.token === existingRefreshToken.token && aToken.email === existingAccount.email && aToken.auid === existingAccount.authorization && existingAccount.authorization === "Admin"){
                         try{
 
-                            await existingRefreshToken.remove();
+                            await existingRefreshToken.deleteOne();
 
                             const newRToken = await new Token({
                                 userId: existingAccount._id,
@@ -111,22 +101,22 @@ router.use(async (req, res, next) => {
 
 //admin routes
 
-router.post('/getaccs', accountController.getAccounts);
-router.post('/getinquirys', inquiryController.getInquirys)
-router.post('/getjobs', jobController.getJobs);
-router.post('/getcustomers', customerController.getCustomers);
-router.post('/gettechnicians',technicianController.getTechnicians); 
-router.post('/gettechinfo',technicianController.adminGetTechInfo);
-router.post('/getjobsbycust', jobController.getJobsByCust);
-router.post('/getjobsbytech', jobController.getJobsByTech);
-router.post('/addservicetotech', technicianController.addProfession);
-router.post('/removeservicefromtech',technicianController.removeProfession);
-router.post('/adminaddtech',technicianController.addTechAccount);
-router.patch('/adminupdatetechaccount',technicianController.adminUpdateTechAccount);
-router.patch('/adminupdatecustomer',customerController.adminUpdateProfile);
-router.patch('/adminassignjob',jobController.adminAssignJob);
-router.post('/getjobbyid', jobController.getJobById);
-router.post('/removeinquiry', inquiryController.removeInquiry);
+router.post('/getaccs', asyncHandler(accountController.getAccounts));
+router.post('/getinquirys', asyncHandler(inquiryController.getInquirys))
+router.post('/getjobs', asyncHandler(jobController.getJobs));
+router.post('/getcustomers', asyncHandler(customerController.getCustomers));
+router.post('/gettechnicians',asyncHandler(technicianController.getTechnicians)); 
+router.post('/gettechinfo',asyncHandler(technicianController.adminGetTechInfo));
+router.post('/getjobsbycust', asyncHandler(jobController.getJobsByCust));
+router.post('/getjobsbytech', asyncHandler(jobController.getJobsByTech));
+router.post('/addservicetotech', asyncHandler(technicianController.addProfession));
+router.post('/removeservicefromtech',asyncHandler(technicianController.removeProfession));
+router.post('/adminaddtech',asyncHandler(technicianController.addTechAccount));
+router.patch('/adminupdatetechaccount',asyncHandler(technicianController.adminUpdateTechAccount));
+router.patch('/adminupdatecustomer',asyncHandler(customerController.adminUpdateProfile));
+router.patch('/adminassignjob',asyncHandler(jobController.adminAssignJob));
+router.post('/getjobbyid', asyncHandler(jobController.getJobById));
+router.post('/removeinquiry', asyncHandler(inquiryController.removeInquiry));
 
 
 module.exports = router;

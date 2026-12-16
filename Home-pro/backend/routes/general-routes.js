@@ -7,6 +7,7 @@
 const express = require('express');
 const validator = require('express-validator');
 
+const asyncHandler = require('../models/async-handler');
 const jobController = require('../controllers/job-controllers');
 const customerController = require('../controllers/customer-controllers');
 const technicianController = require('../controllers/technician-controllers');
@@ -19,7 +20,7 @@ const router = express.Router();
 router.post('/login',
     [validator.check('email').not().isEmpty(),
     validator.check('password').not().isEmpty()],
-    accountController.login);
+    asyncHandler(accountController.login));
     
 router.post('/signup', 
     [validator.check('email').not().isEmpty(), 
@@ -30,9 +31,9 @@ router.post('/signup',
     validator.check('street').not().isEmpty(),
     validator.check('postalCode').not().isEmpty(),
     validator.check('number').not().isEmpty()],
-    accountController.signUp);
+    asyncHandler(accountController.signUp));
 
-router.post('/createinquiry', inquiryController.createInquiry);
-router.post('/createjob',jobController.createJob);
+router.post('/createinquiry', asyncHandler(inquiryController.createInquiry));
+router.post('/createjob',asyncHandler(jobController.createJob));
 
 module.exports = router;

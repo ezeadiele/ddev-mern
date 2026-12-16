@@ -6,6 +6,7 @@ const crypto = require('crypto');
 
 require('dotenv').config();
 
+const asyncHandler = require('../models/async-handler');
 const jobController = require('../controllers/job-controllers');
 const customerController = require('../controllers/customer-controllers');
 const technicianController = require('../controllers/technician-controllers');
@@ -31,25 +32,14 @@ router.use(async (req, res, next) => {
             try{
                 if(req.body.refreshToken != null && req.body.accessToken != null){
                     let rToken;
-                    jwt.verify(req.body.refreshToken, process.env.REFRESH_TOKEN_SECRET, function(err, decoded) {
-                        if(err){
-                            console.log(err)
-                            res.json({"message":"Invalid Tokens"})
-                            return;
-                        }else{
-                            rToken=decoded
-                        }
-                    });
                     let aToken;
-                    jwt.verify(req.body.accessToken, process.env.ACCESS_TOKEN_SECRET, function(err, decodedagain) {
-                        if(err){
-                            console.log(err)
-                            res.json({"message":"Invalid Tokens"})
-                            return;
-                        }else{
-                            aToken = decodedagain
-                        }
-                    });
+                    try{
+                        rToken = jwt.verify(req.body.refreshToken, process.env.REFRESH_TOKEN_SECRET);
+                        aToken = jwt.verify(req.body.accessToken, process.env.ACCESS_TOKEN_SECRET);
+                    }catch(err){
+                        res.json({"message":"Invalid Tokens"})
+                        return;
+                    }
 
                     //WIP
 
@@ -70,7 +60,7 @@ router.use(async (req, res, next) => {
                     if(rToken.token === existingRefreshToken.token && aToken.email === existingAccount.email && aToken.auid === existingAccount.authorization && existingAccount.authorization === "Technician"){
                         try{
 
-                            await existingRefreshToken.remove();
+                            await existingRefreshToken.deleteOne();
                             const newRToken = await new Token({
                                 userId: existingAccount._id,
                                 token: crypto.randomBytes(32).toString("hex"),
@@ -116,17 +106,17 @@ router.post('/test', async (req, res, next) => {
 })
 
 
-router.post('/getTechProfile',technicianController.techGetTechInfo);
-router.post('/getreceipts',jobController.techGetReceipts);
-router.post('/getunjobs',jobController.getUnassignedJobs);
-router.patch('/unassignjob',jobController.techUnassignJob);
-router.post('/completejob',jobController.techCompleteJob);
-router.post('/assignjob',jobController.techAssignJob);
-router.post('/getCompletedJobs', jobController.techGetCompletedJobs);
-router.post('/getJobs',jobController.techGetJobs);
-router.post('/getReviews',reviewController.techGetReviews);
-router.post('/getInProgressJobs',jobController.techGetInProgressJobs);
-router.patch('/editprofile',technicianController.updateTechAccount);
-router.post('/getReceipts',jobController.techGetReceipts);
+router.post('/getTechProfile',asyncHandler(technicianController.techGetTechInfo));
+router.post('/getreceipts',asyncHandler(jobController.techGetReceipts));
+router.post('/getunjobs',asyncHandler(jobController.getUnassignedJobs));
+router.patch('/unassignjob',asyncHandler(jobController.techUnassignJob));
+router.post('/completejob',asyncHandler(jobController.techCompleteJob));
+router.post('/assignjob',asyncHandler(jobController.techAssignJob));
+router.post('/getCompletedJobs', asyncHandler(jobController.techGetCompletedJobs));
+router.post('/getJobs',asyncHandler(jobController.techGetJobs));
+router.post('/getReviews',asyncHandler(reviewController.techGetReviews));
+router.post('/getInProgressJobs',asyncHandler(jobController.techGetInProgressJobs));
+router.patch('/editprofile',asyncHandler(technicianController.updateTechAccount));
+router.post('/getReceipts',asyncHandler(jobController.techGetReceipts));
 
 module.exports = router;

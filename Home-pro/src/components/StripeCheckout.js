@@ -25,6 +25,8 @@ const CheckoutForm = () => {
   const [processing, setProcessing] = useState('')
   const [disabled, setDisabled] = useState(true)
   const [clientSecret, setClientSecret] = useState('')
+  // what the server will charge, which may differ from the cart total
+  const [chargeAmount, setChargeAmount] = useState(null)
   const stripe = useStripe()
   const elements = useElements()
 
@@ -50,12 +52,16 @@ const CheckoutForm = () => {
     try {
       const { data } = await axios.post(
         '/.netlify/functions/create-payment-intent',
-        JSON.stringify({ cart, shipping_fee, total_amount })
+        // the server works out the total, so only send what is being bought
+        JSON.stringify({
+          cart: cart.map(({ productId, amount }) => ({ productId, amount })),
+        })
       )
 
       setClientSecret(data.clientSecret)
+      setChargeAmount(data.amount)
     } catch (error) {
-      // console.log(error.response)
+      setError('Payments are not available right now.')
     }
   }
 
@@ -101,7 +107,7 @@ const CheckoutForm = () => {
       ) : (
         <article>
           <h4>Hello, {myUser && myUser.name}</h4>
-          <p>Your total is {formatPrice(shipping_fee + total_amount)}</p>
+          <p>Your total is {formatPrice(chargeAmount ?? shipping_fee + total_amount)}</p>
           <p>Test Card Number : 4242 4242 4242 4242</p>
         </article>
       )}
@@ -111,7 +117,10 @@ const CheckoutForm = () => {
           options={cardStyle}
           onChange={handleChange}
         />
-        <button disabled={processing || disabled || succeeded} id='submit'>
+        <button
+          disabled={!clientSecret || processing || disabled || succeeded}
+          id='submit'
+        >
           <span id='button-text'>
             {processing ? <div className='spinner' id='spinnier'></div> : 'Pay'}
           </span>

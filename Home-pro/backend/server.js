@@ -58,11 +58,19 @@ app.use((req, res, next) => {
 //error handling, sends error messages back
 
 app.use((error, req, res, next) => {
-  if (res.headerSent) {
+  if (res.headersSent) {
     return next(error);
   }
-  res.status(error.code || 500);
-  res.json({ message: error.message || 'An unknown error occurred!' });
+  if (error instanceof HttpError) {
+    res.status(error.code || 500);
+    res.json({ message: error.message || 'An unknown error occurred!' });
+    return;
+  }
+  //unexpected errors are logged here, and their details are not sent to the user
+  //only the stack is logged, because the error object can contain the request body
+  console.error(error.stack || error);
+  res.status(error.status || 500);
+  res.json({ message: 'An unknown error occurred!' });
 });
 
 //------------------------END-------------------------------------------
